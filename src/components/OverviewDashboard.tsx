@@ -33,6 +33,7 @@ export default function OverviewDashboard() {
   const [isLoading, setIsLoading] = useState(false);
   const [expertReport, setExpertReport] = useState<string | null>(null);
   const [reportEngine, setReportEngine] = useState<string>('');
+  const [showGlossary, setShowGlossary] = useState(false);
 
   // Fetch live NOAA datasets on mount
   useEffect(() => {
@@ -183,6 +184,110 @@ export default function OverviewDashboard() {
         )}
       </div>
 
+      {/* Collapsible Layperson's Guide & Glossary */}
+      <div className="bg-slate-900/60 border border-slate-900 rounded-2xl p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-orange-500/10 text-orange-400">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-sans font-bold text-white">📖 New to Climate Sci? Plain English Reference Guide</h3>
+              <p className="text-xs text-slate-400 font-normal">Expand this block to understand the key numbers, indexes, and wind thresholds tracked below.</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setShowGlossary(!showGlossary)}
+            className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors border border-slate-700 cursor-pointer"
+          >
+            {showGlossary ? 'Hide Guide' : 'Show Guide'}
+          </button>
+        </div>
+
+        {showGlossary && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 border-t border-slate-850">
+            {/* Glossary Item 1: SST */}
+            <div className="bg-slate-950/40 p-4 rounded-xl border border-slate-900 space-y-2">
+              <span className="text-xs font-bold text-orange-400 block font-sans">1. Ocean Temperature Anomalies (SST)</span>
+              <p className="text-xs text-slate-300 leading-relaxed font-normal">
+                This tracks how much warmer or colder the equatorial ocean surface is than standard. 
+              </p>
+              <div className="space-y-1 pt-1.5 text-[10px] font-mono text-slate-400 border-t border-slate-800/50">
+                <div className="flex justify-between"><span>+0.5°C</span> <span className="text-emerald-400">Weak El Niño Begins</span></div>
+                <div className="flex justify-between"><span>+1.0°C</span> <span className="text-yellow-400">Moderate El Niño</span></div>
+                <div className="flex justify-between"><span>+1.5°C</span> <span className="text-orange-400">Strong (Weather Shifts)</span></div>
+                <div className="flex justify-between"><span>+2.0°C</span> <span className="text-red-400">Super El Niño (Extreme)</span></div>
+              </div>
+            </div>
+
+            {/* Glossary Item 2: SOI */}
+            <div className="bg-slate-950/40 p-4 rounded-xl border border-slate-900 space-y-2">
+              <span className="text-xs font-bold text-yellow-400 block font-sans">2. Air Pressure / Wind Index (SOI)</span>
+              <p className="text-xs text-slate-300 leading-relaxed font-normal">
+                Measures differences in air pressure. Indicates if winds are feeding the warm ocean below.
+              </p>
+              <div className="space-y-1 pt-1.5 text-[10px] font-mono text-slate-400 border-t border-slate-800/50">
+                <div className="flex justify-between"><span>Above -7.0</span> <span className="text-emerald-400">Stable Atmosphere</span></div>
+                <div className="flex justify-between"><span>-7.0 or below</span> <span className="text-red-400">Coupled El Niño Winds</span></div>
+                <p className="text-[9px] text-slate-500 pt-1 leading-normal">Under -7.0, the atmosphere locks with the warm ocean in a self-strengthening loop.</p>
+              </div>
+            </div>
+
+            {/* Glossary Item 3: Trade Winds */}
+            <div className="bg-slate-950/40 p-4 rounded-xl border border-slate-900 space-y-2">
+              <span className="text-xs font-bold text-sky-400 block font-sans">3. Pacific Trade Winds (Anomaly)</span>
+              <p className="text-xs text-slate-300 leading-relaxed font-normal">
+                Normally, strong winds blow East to West, pushing warm water away.
+              </p>
+              <div className="space-y-1 pt-1.5 text-[10px] font-mono text-slate-400 border-t border-slate-850">
+                <div className="flex justify-between"><span>Positive speed</span> <span className="text-emerald-400">Normal Westerly currents</span></div>
+                <div className="flex justify-between"><span>Negative speed</span> <span className="text-red-400">Winds slowing/reversing</span></div>
+                <p className="text-[9px] text-slate-500 pt-1 leading-normal">Negative speeds let warm surface waters surge toward the Americas instead of staying in Asia.</p>
+              </div>
+            </div>
+
+            {/* Glossary Item 4: Thermocline */}
+            <div className="bg-slate-950/40 p-4 rounded-xl border border-slate-900 space-y-2">
+              <span className="text-xs font-bold text-red-400 block font-sans">4. Thermocline Boundary</span>
+              <p className="text-xs text-slate-300 leading-relaxed font-normal">
+                The dividing boundary where warm surface water meets freezing deep ocean water.
+              </p>
+              <div className="space-y-1 pt-1.5 text-[10px] font-mono text-slate-400 border-t border-slate-800/50">
+                <div className="flex justify-between"><span>Standard Depth</span> <span className="text-emerald-400">Healthy Ocean Upwelling</span></div>
+                <div className="flex justify-between"><span>Increased Depth (+m)</span> <span className="text-red-400">Warm Layer Pooling Deep</span></div>
+                <p className="text-[9px] text-slate-500 pt-1 leading-normal">A deep pool blocks cold nutrients from rising, causing marine ecosystems to decline.</p>
+              </div>
+            </div>
+
+            {/* Glossary Item 5: OLR */}
+            <div className="bg-slate-950/40 p-4 rounded-xl border border-slate-900 space-y-2">
+              <span className="text-xs font-bold text-cyan-400 block font-sans">5. Outgoing Radiation (OLR)</span>
+              <p className="text-xs text-slate-300 leading-relaxed font-normal">
+                Measures the amount of heat escaping to space to track giant cloud formations.
+              </p>
+              <div className="space-y-1 pt-1.5 text-[10px] font-mono text-slate-400 border-t border-slate-800/50">
+                <div className="flex justify-between"><span>Negative values</span> <span className="text-cyan-400">More storm clouds</span></div>
+                <div className="flex justify-between"><span>Positive values</span> <span className="text-emerald-400">Clear Skies</span></div>
+                <p className="text-[9px] text-slate-500 pt-1 leading-normal">Negative values indicate massive rising thunderclouds developing over the Central Pacific.</p>
+              </div>
+            </div>
+
+            {/* Glossary Item 6: ENSO Regions */}
+            <div className="bg-slate-950/40 p-4 rounded-xl border border-slate-900 space-y-2">
+              <span className="text-xs font-bold text-indigo-400 block font-sans">6. Pacific ENSO Grid Zones</span>
+              <p className="text-xs text-slate-300 leading-relaxed font-normal">
+                The equatorial Pacific is split into coordinates (Niño 1+2, 3, 3.4, 4) to monitor warming.
+              </p>
+              <div className="space-y-1 pt-1.5 text-[10px] font-mono text-slate-400 border-t border-slate-800/50">
+                <p className="text-[9px] text-slate-300 leading-normal font-sans">
+                  <strong>Niño 3.4 (Standard Core):</strong> The official international benchmark zone used to declare and track El Niño.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Dynamic Status Banner */}
       <div id="status_banner" className="relative p-[1px] rounded-2xl bg-gradient-to-r from-red-600 via-orange-500 to-amber-500">
         <div className="bg-slate-900 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -214,80 +319,119 @@ export default function OverviewDashboard() {
       {/* Atmospheric Indices & SST Gauges */}
       <div id="indices_grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* SOI Gauge */}
-        <div id="soi_card" className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-400">Southern Oscillation Index</span>
-            <div className="p-2 rounded-lg bg-orange-500/10">
-              <Activity className="h-5 w-5 text-orange-400" />
+        <div id="soi_card" className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4 flex flex-col justify-between">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-sm font-semibold text-white block">Air Pressure Index (SOI)</span>
+                <span className="text-[10px] text-slate-500 font-mono block">Southern Oscillation Index</span>
+              </div>
+              <div className="p-2 rounded-lg bg-orange-500/10">
+                <Activity className="h-5 w-5 text-orange-400" />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-baseline gap-1">
+                <span className="text-3xl font-mono font-bold text-orange-400">{atmMetrics.soi.toFixed(1)}</span>
+                <span className="text-xs text-slate-400 font-mono">/ -7.0 limit</span>
+              </div>
+              <span className="block text-xs font-semibold text-red-400">{atmMetrics.soi <= -7.0 ? '⚠️ Winds & Ocean Locked Together' : 'Neutral Atmospheric Phase'}</span>
+            </div>
+            <div className="pt-2 border-t border-slate-800/85">
+              <p className="text-xs text-slate-400 leading-relaxed">
+                {atmMetrics.soi <= -7.0 
+                  ? 'A score below -7.0 means wind cycles have officially locked in with the hot ocean, creating a self-strengthening storm cycle.'
+                  : 'SOI values indicate the atmospheric pressure cycle is currently in a normal, balanced state.'}
+              </p>
             </div>
           </div>
-          <div className="space-y-1">
-            <span className="text-3xl font-mono font-bold text-orange-400">{atmMetrics.soi.toFixed(1)}</span>
-            <span className="block text-xs font-mono text-slate-500">{atmMetrics.soi <= -7.0 ? 'Sustained Negative Index' : 'Neutral Atmospheric Phase'}</span>
-          </div>
-          <div className="pt-2 border-t border-slate-800/85">
-            <p className="text-xs text-slate-400 leading-relaxed">
-              {atmMetrics.soi <= -7.0 
-                ? 'Indices under -7.0 match coupled atmospheric behavior. Convective cloud zones have split and migrated eastward.'
-                : 'SOI values indicate the atmospheric Walker Circulation is in a stable, normal-resonance state.'}
-            </p>
+          <div className="text-[9px] bg-slate-950 px-2 py-1 rounded text-slate-500 font-mono flex items-center justify-between mt-2 border border-slate-800">
+            <span>Critical Threshold:</span>
+            <span className="text-red-400 font-bold">-7.0 or lower</span>
           </div>
         </div>
 
         {/* Trade Winds speed */}
-        <div id="winds_card" className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-400">Equatorial Trade Winds</span>
-            <div className="p-2 rounded-lg bg-yellow-500/10">
-              <Wind className="h-5 w-5 text-yellow-400" />
+        <div id="winds_card" className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4 flex flex-col justify-between">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-sm font-semibold text-white block">Pacific Trade Winds</span>
+                <span className="text-[10px] text-slate-500 font-mono block">Wind Speed Anomaly</span>
+              </div>
+              <div className="p-2 rounded-lg bg-yellow-500/10">
+                <Wind className="h-5 w-5 text-yellow-400" />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <span className="text-3xl font-mono font-bold text-yellow-400">{atmMetrics.tradeWindAnomaly} m/s</span>
+              <span className="block text-xs font-semibold text-yellow-500">{atmMetrics.tradeWindAnomaly < 0 ? '💨 Westerly Winds slowing / reversing' : 'Normal Easterly Trades'}</span>
+            </div>
+            <div className="pt-2 border-t border-slate-800/85">
+              <p className="text-xs text-slate-400 leading-relaxed">
+                {atmMetrics.tradeWinds}. A negative speed anomaly means the standard winds blowing East-to-West have slowed, allowing hot water to pool East.
+              </p>
             </div>
           </div>
-          <div className="space-y-1">
-            <span className="text-3xl font-mono font-bold text-yellow-400">{atmMetrics.tradeWindAnomaly} m/s</span>
-            <span className="block text-xs font-mono text-slate-500">{atmMetrics.tradeWindAnomaly < 0 ? 'Westerly Anomalies Active' : 'Normal Easterly Trades'}</span>
-          </div>
-          <div className="pt-2 border-t border-slate-800/85">
-            <p className="text-xs text-slate-400 leading-relaxed">
-              {atmMetrics.tradeWinds}. {atmMetrics.tradeWindAnomaly < 0 ? 'Weakened trades arrest standard equatorial ocean upwelling.' : 'Sustained easterly winds support active nutrient upwelling.'}
-            </p>
+          <div className="text-[9px] bg-slate-950 px-2 py-1 rounded text-slate-500 font-mono flex items-center justify-between mt-2 border border-slate-800">
+            <span>Normal State:</span>
+            <span className="text-emerald-400 font-bold">Positive (East-to-West)</span>
           </div>
         </div>
 
         {/* Thermocline Anomaly */}
-        <div id="therm_card" className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-400">Thermocline Depression</span>
-            <div className="p-2 rounded-lg bg-red-500/10">
-              <Waves className="h-5 w-5 text-red-400" />
+        <div id="therm_card" className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4 flex flex-col justify-between">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-sm font-semibold text-white block">Warm Ocean Layer Depth</span>
+                <span className="text-[10px] text-slate-500 font-mono block">Thermocline Depression</span>
+              </div>
+              <div className="p-2 rounded-lg bg-red-500/10">
+                <Waves className="h-5 w-5 text-red-400" />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <span className="text-3xl font-mono font-bold text-red-400">+{atmMetrics.thermoclineAnomaly}m</span>
+              <span className="block text-xs font-semibold text-red-400">🛑 Nutrient upwelling blocked</span>
+            </div>
+            <div className="pt-2 border-t border-slate-800/85">
+              <p className="text-xs text-slate-400 leading-relaxed">
+                The warm surface pool is pushed 48m deeper than normal in the East, choking off cold, nutrient-rich upwellings that sustain marine life.
+              </p>
             </div>
           </div>
-          <div className="space-y-1">
-            <span className="text-3xl font-mono font-bold text-red-400">+{atmMetrics.thermoclineAnomaly}m</span>
-            <span className="block text-xs font-mono text-slate-500">East Pacific Over-Deepening</span>
-          </div>
-          <div className="pt-2 border-t border-slate-800/85">
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Warmer surface layer prevents cold, nutrient-rich kelp water from upwelling. Severe disruption to marine life food chains.
-            </p>
+          <div className="text-[9px] bg-slate-950 px-2 py-1 rounded text-slate-500 font-mono flex items-center justify-between mt-2 border border-slate-800">
+            <span>Higher depth means:</span>
+            <span className="text-red-400 font-bold">Severe fishery stress</span>
           </div>
         </div>
 
         {/* OLR (Outgoing Longwave Radiation) */}
-        <div id="olr_card" className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-400">Outgoing Radiation (OLR)</span>
-            <div className="p-2 rounded-lg bg-cyan-500/10">
-              <Thermometer className="h-5 w-5 text-cyan-400" />
+        <div id="olr_card" className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4 flex flex-col justify-between">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-sm font-semibold text-white block">Central Basin Rain Clouds</span>
+                <span className="text-[10px] text-slate-500 font-mono block">Outgoing Heat Radiation (OLR)</span>
+              </div>
+              <div className="p-2 rounded-lg bg-cyan-500/10">
+                <Thermometer className="h-5 w-5 text-cyan-400" />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <span className="text-3xl font-mono font-bold text-cyan-400">{atmMetrics.olrAnomaly} W/m²</span>
+              <span className="block text-xs font-semibold text-cyan-400">🌧️ Dense storm cloud growth</span>
+            </div>
+            <div className="pt-2 border-t border-slate-800/85">
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Negative values show that massive rising thunderclouds are developing over the central Pacific, trapping heat and fueling heavy precipitation.
+              </p>
             </div>
           </div>
-          <div className="space-y-1">
-            <span className="text-3xl font-mono font-bold text-cyan-400">{atmMetrics.olrAnomaly} W/m²</span>
-            <span className="block text-xs font-mono text-slate-500">Dense Equatorial Cover</span>
-          </div>
-          <div className="pt-2 border-t border-slate-800/85">
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Negative values represent massive expansion of cold convective clouds and intensifying heavy precipitation zones.
-            </p>
+          <div className="text-[9px] bg-slate-950 px-2 py-1 rounded text-slate-500 font-mono flex items-center justify-between mt-2 border border-slate-800">
+            <span>Negative values =</span>
+            <span className="text-cyan-400 font-bold">More intense storms</span>
           </div>
         </div>
       </div>

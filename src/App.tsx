@@ -97,7 +97,7 @@ export default function App() {
       <main id="app_content" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         
         {/* Navigation Tab Rail */}
-        <nav id="nav_tab_rail" className="bg-slate-900/60 border border-slate-900 rounded-2xl p-1.5 max-w-2xl flex flex-wrap gap-1">
+        <nav id="nav_tab_rail" className="bg-slate-900/60 border border-slate-900 rounded-2xl p-1.5 w-full flex flex-wrap gap-1">
           <button
             id="tab_btn_overview"
             onClick={() => setActiveTab('overview')}

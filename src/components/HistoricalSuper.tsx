@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   History,
   Info,
@@ -21,13 +21,12 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  Legend,
   ReferenceLine
 } from 'recharts';
 import { HISTORICAL_DATA } from '../data';
 
 const HISTORICAL_YEARS = [
-  { id: 'year1982', label: '1982 - 1983 Event', stroke: '#10b981', desc: 'The \"Challenger\" El Niño, featuring unprecedented eastern storm floods.', peak: '+2.20°C' },
+  { id: 'year1982', label: '1982 - 1983 Event', stroke: '#10b981', desc: 'The "Challenger" El Niño, featuring unprecedented eastern storm floods.', peak: '+2.20°C' },
   { id: 'year1997', label: '1997 - 1998 Event', stroke: '#ef4444', desc: 'SST anomalies catalyzed global extreme rainfall and fire spells.', peak: '+2.50°C' },
   { id: 'year2015', label: '2015 - 2016 Event', stroke: '#8b5cf6', desc: 'Record breaking ocean heat content and severe coral bleaching.', peak: '+2.60°C' },
   { id: 'year2023', label: '2023 - 2024 Event', stroke: '#06b6d4', desc: 'Equatorial surge coupled with record warm global background oceans.', peak: '+2.00°C' },
@@ -38,6 +37,61 @@ export default function HistoricalSuper() {
   const [activeYears, setActiveYears] = useState<string[]>(
     HISTORICAL_YEARS.map(y => y.id)
   );
+
+  const [chartData, setChartData] = useState<any[]>(() => {
+    return HISTORICAL_DATA.map(d => {
+      const isObserved = d.monthIndex <= 3; // Mar=1, Apr=2, May=3
+      const isProjected = d.monthIndex >= 3; // May=3, Jun=4, Jul=5...
+      return {
+        ...d,
+        currentYearObserved: isObserved ? d.currentYear : null,
+        currentYearProjected: isProjected ? d.currentYear : null,
+      };
+    });
+  });
+
+  const [liveData, setLiveData] = useState<{ live: boolean; timestamp: string } | null>(null);
+  const [isDataLoading, setIsDataLoading] = useState(true);
+
+  // Synchronize dynamic May anomaly anomaly data from the live NOAA endpoint on mount
+  useEffect(() => {
+    let active = true;
+    fetch('/api/el-nino/indices')
+      .then(res => res.json())
+      .then(data => {
+        if (!active) return;
+        if (data && data.success) {
+          setLiveData({
+            live: data.live,
+            timestamp: data.timestamp
+          });
+          const liveAnomaly = data.regions.nino34.ssta;
+
+          // Dynamically adjust the Month 3 (May) observed anomaly to match the actual observation!
+          const updatedChartData = HISTORICAL_DATA.map(d => {
+            let val = d.currentYear;
+            if (d.monthIndex === 3) {
+              val = liveAnomaly;
+            }
+            const isObserved = d.monthIndex <= 3;
+            const isProjected = d.monthIndex >= 3;
+            return {
+              ...d,
+              currentYear: val,
+              currentYearObserved: isObserved ? val : null,
+              currentYearProjected: isProjected ? val : null,
+            };
+          });
+          setChartData(updatedChartData);
+        }
+      })
+      .catch(err => console.error('Error fetching live indices in HistoricalSuper:', err))
+      .finally(() => {
+        if (active) setIsDataLoading(false);
+      });
+
+    return () => { active = false; };
+  }, []);
 
   const toggleYear = (id: string) => {
     setActiveYears(prev =>
@@ -50,7 +104,7 @@ export default function HistoricalSuper() {
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       // Find matching index row in data to show formal month
-      const row = HISTORICAL_DATA.find(d => d.monthLabel === label);
+      const row = chartData.find(d => d.monthLabel === label);
       const formalLabel = row ? `Month ${row.monthIndex}: ${row.monthLabel}` : label;
 
       return (
@@ -58,8 +112,18 @@ export default function HistoricalSuper() {
           <p className="font-sans font-bold text-slate-300">{formalLabel} of Cycle</p>
           <div className="space-y-1.5 font-mono">
             {payload.map((entry: any) => {
-              const yearConfig = HISTORICAL_YEARS.find(y => y.id === entry.dataKey);
-              const labelText = yearConfig ? yearConfig.label.replace(' Event', '') : entry.name;
+              let key = entry.dataKey;
+              let customSuffix = '';
+              if (key === 'currentYearObserved') {
+                key = 'currentYear';
+                customSuffix = ' (Observed)';
+              } else if (key === 'currentYearProjected') {
+                key = 'currentYear';
+                customSuffix = ' (Projected)';
+              }
+              const yearConfig = HISTORICAL_YEARS.find(y => y.id === key);
+              const baseLabel = yearConfig ? yearConfig.label.replace(' Event', '') : entry.name;
+              const labelText = `${baseLabel}${customSuffix}`;
               return (
                 <div key={entry.dataKey} className="flex items-center justify-between gap-6">
                   <span className="flex items-center gap-1.5" style={{ color: entry.stroke }}>
@@ -79,6 +143,39 @@ export default function HistoricalSuper() {
 
   return (
     <div id="historical_container" className="space-y-8">
+      {/* Live Ingestion Telemetry Badge */}
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-slate-900/60 border border-slate-900/80">
+        <div className="flex items-center gap-2.5">
+          {isDataLoading ? (
+            <span className="flex h-2.5 w-2.5 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-500"></span>
+            </span>
+          ) : liveData?.live ? (
+            <span className="flex h-2.5 w-2.5 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            </span>
+          ) : (
+            <span className="flex h-2.5 w-2.5 relative">
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-yellow-500"></span>
+            </span>
+          )}
+          <span className="text-xs font-mono font-bold tracking-wider text-slate-300">
+            {isDataLoading 
+              ? 'SYNCHRONIZING WITH NOAA OBSERVATION SYSTEM...' 
+              : liveData?.live 
+                ? 'HISTORICAL COMPARISON GRAPH ALIGNED WITH LIVE OBSERVATIONS' 
+                : 'OFFLINE CLIMATE MODEL BASELINE ACTIVE'}
+          </span>
+        </div>
+        {!isDataLoading && liveData && (
+          <div className="flex items-center gap-4 text-xs font-mono text-slate-400">
+            <span>Observed Week: <strong className="text-white">{liveData.timestamp}</strong></span>
+          </div>
+        )}
+      </div>
+
       {/* Header Panel */}
       <div id="historical_header" className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
         <div className="col-span-2 space-y-2">
@@ -120,7 +217,7 @@ export default function HistoricalSuper() {
         {/* Recharts chart component */}
         <div id="recharts_hist_wrapper" className="h-[300px] sm:h-[400px] w-full bg-slate-950/40 rounded-xl p-2 sm:p-4 border border-slate-950">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={HISTORICAL_DATA} margin={{ top: 15, right: 30, left: -20, bottom: 5 }}>
+            <LineChart data={chartData} margin={{ top: 15, right: 30, left: -20, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
               <XAxis dataKey="monthLabel" stroke="#64748b" style={{ fontSize: 11, fontFamily: 'monospace' }} />
               <YAxis stroke="#64748b" style={{ fontSize: 11, fontFamily: 'monospace' }} tickFormatter={(val) => `+${val}°C`} domain={[-0.2, 2.8]} />
@@ -139,8 +236,13 @@ export default function HistoricalSuper() {
               {activeYears.includes('year2023') && (
                 <Line type="monotone" dataKey="year2023" stroke="#06b6d4" strokeWidth={2.5} activeDot={{ r: 6 }} dot={{ r: 3 }} />
               )}
+              
+              {/* Split current year rendering: solid up to Month 3 (May), dotted beyond Month 3 (May) */}
               {activeYears.includes('currentYear') && (
-                <Line type="monotone" dataKey="currentYear" stroke="#ffffff" strokeWidth={4} activeDot={{ r: 8 }} dot={{ r: 5 }} />
+                <Line type="monotone" dataKey="currentYearObserved" stroke="#ffffff" strokeWidth={4} activeDot={{ r: 8 }} dot={{ r: 5 }} />
+              )}
+              {activeYears.includes('currentYear') && (
+                <Line type="monotone" dataKey="currentYearProjected" stroke="#ffffff" strokeWidth={4} strokeDasharray="6 6" activeDot={{ r: 8 }} dot={{ r: 5 }} />
               )}
             </LineChart>
           </ResponsiveContainer>
@@ -181,6 +283,24 @@ export default function HistoricalSuper() {
             );
           })}
         </div>
+      </div>
+
+      {/* Super El Niño Threshold Plain English Guide */}
+      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-red-500/10 text-red-400">
+            <Info className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-sm font-sans font-bold text-white">🌊 Understanding the +2.0°C "Super El Niño" Threshold</h3>
+            <p className="text-xs text-slate-400">Why does a simple two-degree ocean warming shift global weather so dramatically?</p>
+          </div>
+        </div>
+        <p className="text-xs text-slate-300 leading-relaxed font-normal">
+          In climatology, a <strong>+2.0°C anomaly</strong> is not just "slightly warmer weather" — it represents an enormous accumulation of heat energy across thousands of miles of equatorial ocean. 
+          When this threshold is crossed, the standard Pacific trade winds completely collapse or reverse. This locks the ocean and the atmosphere into a self-strengthening cycle, 
+          moving massive tropical thunderstorms thousands of miles eastward. The result is severe floods in the Americas, major droughts in Australia and Southeast Asia, and severe disruption to marine life food chains worldwide.
+        </p>
       </div>
 
       {/* Narrative Comparative Analysis */}

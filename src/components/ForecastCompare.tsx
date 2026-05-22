@@ -28,11 +28,11 @@ import { ForecastModelData } from '../types';
 
 // Agency metadata definitions
 const AGENCIES = [
-  { id: 'noaa', name: 'NOAA / CPC (USA)', model: 'CFSv2 Dynamical System', color: '#38bdf8', active: true },
-  { id: 'ecmwf', name: 'ECMWF (Europe)', model: 'SEAS5 State Equation', color: '#ec4899', active: true },
-  { id: 'bom', name: 'BOM (Australia)', model: 'ACCESS-S2 Variant', color: '#10b981', active: true },
-  { id: 'jma', name: 'JMA (Japan)', model: 'SINTEX-F Coupled Basin', color: '#f59e0b', active: true },
-  { id: 'consensus', name: 'Model Consensus Average', model: 'Unweighted Ensemble Mean', color: '#ef4444', active: true },
+  { id: 'noaa', name: 'NOAA (USA)', translation: 'US Climate Simulator', model: 'CFSv2 Dynamical System', color: '#38bdf8', active: true },
+  { id: 'ecmwf', name: 'ECMWF (Europe)', translation: 'European Ocean Ensemble', model: 'SEAS5 State Equation', color: '#ec4899', active: true },
+  { id: 'bom', name: 'BOM (Australia)', translation: 'Australian Atmosphere Suite', model: 'ACCESS-S2 Variant', color: '#10b981', active: true },
+  { id: 'jma', name: 'JMA (Japan)', translation: 'Japanese Marine Simulator', model: 'SINTEX-F Coupled Basin', color: '#f59e0b', active: true },
+  { id: 'consensus', name: 'Consensus Average', translation: 'Combined Model Blend', model: 'Unweighted Ensemble Mean', color: '#ef4444', active: true },
 ];
 
 export default function ForecastCompare() {
@@ -200,6 +200,7 @@ export default function ForecastCompare() {
               <XAxis dataKey="month" stroke="#64748b" style={{ fontSize: 11, fontFamily: 'monospace' }} />
               <YAxis stroke="#64748b" style={{ fontSize: 11, fontFamily: 'monospace' }} tickFormatter={(val) => `+${val}°C`} domain={[0.5, 2.5]} />
               <Tooltip content={<CustomTooltip />} />
+              <ReferenceLine y={1.0} label={{ value: 'Moderate El Niño Threshold (+1.0°C)', fill: '#eab308', fontSize: 10, position: 'top', fontFamily: 'monospace' }} stroke="#eab308" strokeDasharray="4 4" strokeWidth={1} />
               <ReferenceLine y={1.5} label={{ value: 'Strong El Niño Limit (+1.5°C)', fill: '#ea580c', fontSize: 10, position: 'top', fontFamily: 'monospace' }} stroke="#ea580c" strokeDasharray="4 4" strokeWidth={1} />
               <ReferenceLine y={2.0} label={{ value: 'Super El Niño Threshold (+2.0°C)', fill: '#ef4444', fontSize: 10, position: 'top', fontFamily: 'monospace' }} stroke="#ef4444" strokeDasharray="4 4" strokeWidth={1.5} />
               {nino34Anomaly !== null && (
@@ -220,19 +221,19 @@ export default function ForecastCompare() {
               )}
 
               {visibleAgencies.includes('noaa') && (
-                <Line type="monotone" dataKey="noaa" name="NOAA / CPC" stroke="#38bdf8" strokeWidth={3} activeDot={{ r: 8 }} />
+                <Line type="monotone" dataKey="noaa" name="NOAA (USA)" stroke="#38bdf8" strokeWidth={3} activeDot={{ r: 8 }} />
               )}
               {visibleAgencies.includes('ecmwf') && (
-                <Line type="monotone" dataKey="ecmwf" name="ECMWF" stroke="#ec4899" strokeWidth={3} activeDot={{ r: 8 }} />
+                <Line type="monotone" dataKey="ecmwf" name="ECMWF (Europe)" stroke="#ec4899" strokeWidth={3} activeDot={{ r: 8 }} />
               )}
               {visibleAgencies.includes('bom') && (
-                <Line type="monotone" dataKey="bom" name="BOM Australia" stroke="#10b981" strokeWidth={3} activeDot={{ r: 8 }} />
+                <Line type="monotone" dataKey="bom" name="BOM (Australia)" stroke="#10b981" strokeWidth={3} activeDot={{ r: 8 }} />
               )}
               {visibleAgencies.includes('jma') && (
-                <Line type="monotone" dataKey="jma" name="JMA Japan" stroke="#f59e0b" strokeWidth={3} activeDot={{ r: 8 }} />
+                <Line type="monotone" dataKey="jma" name="JMA (Japan)" stroke="#f59e0b" strokeWidth={3} activeDot={{ r: 8 }} />
               )}
               {visibleAgencies.includes('consensus') && (
-                <Line type="monotone" dataKey="consensus" name="Consensus Avg" stroke="#ef4444" strokeWidth={4} strokeDasharray="2 2" activeDot={{ r: 10 }} />
+                <Line type="monotone" dataKey="consensus" name="Consensus Average" stroke="#ef4444" strokeWidth={4} strokeDasharray="2 2" activeDot={{ r: 10 }} />
               )}
             </LineChart>
           </ResponsiveContainer>
@@ -247,7 +248,7 @@ export default function ForecastCompare() {
                 id={`agency_btn_${agency.id}`}
                 key={agency.id}
                 onClick={() => toggleAgency(agency.id)}
-                className={`p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between ${
+                className={`p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between cursor-pointer ${
                   isVisible
                     ? 'bg-slate-950 border-slate-700/60'
                     : 'bg-slate-900/40 border-slate-800/40 opacity-40'
@@ -256,14 +257,48 @@ export default function ForecastCompare() {
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: agency.color }}></span>
-                    <span className="text-xs font-bold text-white leading-none">{agency.name}</span>
+                    <span className="text-xs font-bold text-white leading-none">{agency.translation}</span>
                   </div>
                   {isVisible && <CheckCircle2 className="h-4 w-4 text-slate-400" />}
                 </div>
-                <span className="block text-[10px] font-mono text-slate-500 mt-2">{agency.model}</span>
+                <span className="block text-[10px] font-mono text-slate-400 mt-2">{agency.name} ({agency.model})</span>
               </button>
             );
           })}
+        </div>
+      </div>
+
+      {/* Visual Thresholds Guide for Laypeople */}
+      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-orange-500/10 text-orange-400">
+            <Info className="h-5 w-5" />
+          </div>
+          <div>
+            <h4 className="text-sm font-sans font-bold text-white">📈 Quick Guide: What Do the Temperature Threshold Lines Mean?</h4>
+            <p className="text-xs text-slate-400">The ocean surface temperature index (Niño 3.4) tracks deviations from long-term normal values.</p>
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div className="bg-slate-950/40 p-4 rounded-xl border border-yellow-500/20 space-y-1">
+            <span className="font-bold text-yellow-400 block">+1.0°C (Moderate El Niño)</span>
+            <p className="text-slate-300 leading-relaxed">
+              Equatorial ocean waters are moderately warmer than normal. Atmospheric wind systems begin to slow down. Noticeable rainfall shifts start to alter regional agricultural patterns.
+            </p>
+          </div>
+          <div className="bg-slate-950/40 p-4 rounded-xl border border-orange-500/20 space-y-1">
+            <span className="font-bold text-orange-400 block">+1.5°C (Strong El Niño)</span>
+            <p className="text-slate-300 leading-relaxed">
+              Widespread oceanic warming. Significant global weather anomalies take hold: dry winter periods over Australia, monsoon delays in Asia, and wetter subtropical conditions in North America.
+            </p>
+          </div>
+          <div className="bg-slate-950/40 p-4 rounded-xl border border-red-500/20 space-y-1">
+            <span className="font-bold text-red-400 block">+2.0°C (Super El Niño)</span>
+            <p className="text-slate-300 leading-relaxed">
+              Extreme warming triggering extensive maritime ecosystem stress, severe coral bleaching, deep-seated atmospheric shifts, and devastating flooding storms in coastal South America.
+            </p>
+          </div>
         </div>
       </div>
 
